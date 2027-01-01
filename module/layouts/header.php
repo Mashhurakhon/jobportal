@@ -8,8 +8,8 @@ $isHome = basename($_SERVER['SCRIPT_NAME']) === 'index.php';
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($title) ?> | Career Finder</title>
-    <meta name="description" content="Career Finder: поиск вакансий и сотрудников в Таджикистане">
+    <title><?= e($title) ?> | Jobportal</title>
+    <meta name="description" content="Jobportal: поиск вакансий и сотрудников в Таджикистане">
     <link rel="shortcut icon" type="image/x-icon" href="assets/img/favicon.ico">
     <link rel="stylesheet" href="assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/flaticon.css">
@@ -30,7 +30,7 @@ $isHome = basename($_SERVER['SCRIPT_NAME']) === 'index.php';
                 <div class="row align-items-center">
                     <div class="col-lg-2 col-md-2">
                         <div class="logo">
-                            <a href="index.php"><img src="assets/img/logo/logo02.png" alt="Career Finder"></a>
+                            <a href="index.php" class="logo-text">Job<span>portal</span></a>
                         </div>
                     </div>
                     <div class="col-lg-10 col-md-10">

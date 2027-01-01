@@ -1,4 +1,4 @@
--- База данных сайта Career Finder для MySQL / MariaDB.
+-- База данных сайта Jobportal для MySQL / MariaDB.
 -- Импорт: phpMyAdmin -> Импорт -> выбрать этот файл.
 
 SET NAMES utf8mb4;

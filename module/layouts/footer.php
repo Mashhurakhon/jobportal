@@ -6,7 +6,7 @@
                 <div class="col-lg-4 col-md-5">
                     <div class="single-footer-caption mb-30">
                         <div class="footer-tittle">
-                            <h4>Career Finder</h4>
+                            <h4>Jobportal</h4>
                             <div class="footer-pera">
                                 <p>Платформа для поиска работы и сотрудников в Таджикистане. Учебный проект по дисциплине PHP.</p>
                             </div>
@@ -43,7 +43,7 @@
             <div class="footer-border">
                 <div class="footer-copy-right">
                     <!-- Ссылку на Colorlib удалять нельзя: шаблон распространяется по лицензии CC BY 3.0 -->
-                    <p>&copy; <?= date('Y') ?> Career Finder. This template is made with <i class="fa fa-heart" aria-hidden="true"></i> by
+                    <p>&copy; <?= date('Y') ?> Jobportal. This template is made with <i class="fa fa-heart" aria-hidden="true"></i> by
                         <a href="https://colorlib.com" target="_blank" rel="noopener">Colorlib</a></p>
                 </div>
             </div>

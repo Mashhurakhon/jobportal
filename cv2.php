@@ -1,128 +1,50 @@
 <?php
-       session_start();
+// Резюме: пошаговая анкета. Ответы хранятся в сессии до сохранения в cv3.php.
+require_once 'config/init.php';
+require_once 'module/resumeFields.php';
+requireUser('applicant');
 
-       if (isset($_POST['firstname']) && !empty($_POST['firstname']) && isset($_POST['lastname']) && !empty($_POST['lastname']) && isset($_POST['surname']) && !empty($_POST['surname'])){
-        $_SESSION['firstname'] = $_POST['firstname'];
-        $_SESSION['lastname'] = $_POST['lastname'];
-        $_SESSION['surname'] = $_POST['surname'];
-    }
-    if(isset($_POST['age']) && !empty($_POST['age'])) $_SESSION['age']=$_POST['age'];
-    
-    if(isset($_POST['address']) && !empty($_POST['address']) && isset($_POST['city']) && !empty($_POST['city'])){
-        $_SESSION['city']=$_POST['city'];
-        $_SESSION['address']=$_POST['address'];
-    }
-    if(isset($_POST['number']) && !empty($_POST['number'])){
-        $_SESSION['number']=$_POST['number'];
-    }
-    if(isset($_POST['prof']) && !empty($_POST['prof'])){
-        $_SESSION['prof']=$_POST['prof'];
-    }
-    if(isset($_POST['educa']) && !empty($_POST['educa'])){
-        $_SESSION['educa']=$_POST['educa'];
-    }
-    if(isset($_POST['seniority']) && !empty($_POST['seniority']) && isset($_POST['gender']) && !empty($_POST['gender'])){
-        $_SESSION['seniority']=$_POST['seniority'];
-        $_SESSION['gender']=$_POST['gender'];
-    }
-    if(isset($_POST['info']) && !empty($_POST['info'])){
-        $_SESSION['info']=$_POST['info'];
-    }
-    $r="";
-        if(!isset($_SESSION['firstname']) && empty($_SESSION['firstname']) && !isset($_SESSION['lastname']) && empty($_SESSION['lastname']) && !isset($_SESSION['surname']) && empty($_SESSION['surname'])){
-           $r='<div class="input-container">
-                <input type="name" name="firstname" required>   
-                <label>Имя:</label>
-            </div><br>
-            <div class="input-container">
-                <input type="text" name="surname" required> 
-                <label>Фамилия:</label>  
-            </div><br>
-            <div class="input-container">
-                <input type="text" name="lastname" required>   
-                <label>Отчество:</label>
-            </div>';
-        }
-           else if(!isset($_SESSION['age']) && empty($_SESSION['age'])){
-           $r='<h3>Ваш возраст:</h3>
-            <div class="input-container">
-                <input type="number" name="age" required>   
-            </div>';   
-    }
-        else if (!isset($_SESSION['address']) && empty($_SESSION['address'])) {
-          $r='<h3>Ваш адрес:</h3>
-            <div class="input-container">       
-                <input type="text" name="city" required>
-                <label>Город:</label>
-            </div>
-            <div class="input-container">       
-                <input type="text" name="address" required>
-                <label>Точный адрес (проспект,улица,номер):</label>
-            </div>';
-        }
-        else if (!isset($_SESSION['number']) && empty($_SESSION['number'])) {
-         $r='<h3>Ваш номер:</h3>
-            <div class="input-container">
-                <input type="text" name="number" required>    
-            </div>';
-    }
-    else if (!isset($_SESSION['prof']) && empty($_SESSION['prof'])) {
-    $r='<h3>Ваша профессия</h3>
-            <div class="input-container">
-                <input type="text" name="prof" required>       
-            </div>';
-    }
-    else if (!isset($_SESSION['educa']) && empty($_SESSION['educa'])) {
-    $r='<div class="Boxx">
-                <label>Образование:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
-                <select class="select-css" name="educa">
-                    <option name="applicant">Основное общее</option>
-                    <option name="employer">Среднее общее</option>
-                    <option name="otherPerson">Высшее</option>
-                </select>
-            </div>';
-    }
-     else if (!isset($_SESSION['seniority']) && empty($_SESSION['seniority'])){
-    $r='<h3> Ваш стаж работы</h3>
-            <div class="input-container">
-                <input type="text" name="seniority" required>
-                <label>(лет)</label>        
-            </div>
-            <div class="Boxx">
-                <label>Пол:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
-                <select class="select-css" name="gender" required>
-                    <option name="applicant">Мужчина</option>
-                    <option name="employer">Женщина</option>
-                </select>
-            </div>';
+$answers = $_SESSION['cv'] ?? [];
 
+// Нельзя перескочить через незаполненный шаг
+$firstEmpty = count(RESUME_STEPS);
+foreach (RESUME_STEPS as $i => [, $names]) {
+    if (array_diff($names, array_keys($answers))) {
+        $firstEmpty = $i;
+        break;
+    }
 }
-    else if (!isset($_SESSION['info']) && empty($_SESSION['info'])){
-       $r='<h3>Дополнительная информация</h3>
-            <div class="input-container">
-                <input type="text" name="info" required>
-                <label>Описание</label>     
-            </div>';
-    }
-    else{ header("Location: 3.php");}
+$step = min(toNumber(get('step')) ?? 0, $firstEmpty, count(RESUME_STEPS) - 1);
+[$question, $names] = RESUME_STEPS[$step];
 
+$errors = [];
+if (isPost()) {
+    $values = [];
+    foreach ($names as $name) {
+        $values[$name] = post($name);
+        if ($error = resumeError($name, $values[$name])) {
+            $errors[] = $error;
+        }
+    }
+    $answers = array_merge($answers, $values);
+    if (!$errors) {
+        $_SESSION['cv'] = $answers;
+        redirect($step + 1 < count(RESUME_STEPS) ? 'cv2.php?step=' . ($step + 1) : 'cv3.php');
+    }
+}
+
+$title = 'Создание резюме';
+require 'module/layouts/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="Style.css" />
-    <title>Untitled</title>
-</head>
-<body>
-    <div class="box">
-        <form action="2.php" method='POST'>
-            <?php
-            echo $r;
-        ?>
-        <button style="float: right; margin-right: 50px; margin-left: 150px;" class = 'btn' type="submit">Дальше</button>
-        </form>
-    </div>
-</body>
-</html>
+<div class="container page-body">
+    <form method="post" action="cv2.php?step=<?= $step ?>" class="form-card narrow">
+        <p class="form-note">Шаг <?= $step + 1 ?> из <?= count(RESUME_STEPS) ?></p>
+        <h1><?= $question ?></h1>
+        <?= csrfField() ?>
+        <?php foreach ($errors as $error) { ?><div class="alert alert-danger"><?= e($error) ?></div><?php } ?>
+        <?php foreach ($names as $name) { echo resumeInput($name, $answers[$name] ?? ''); } ?>
+        <button type="submit" class="btn btn-block">Дальше</button>
+        <?php if ($step > 0) { ?><p class="form-note"><a href="cv2.php?step=<?= $step - 1 ?>">Назад</a></p><?php } ?>
+    </form>
+</div>
+<?php require 'module/layouts/footer.php'; ?>

@@ -1,77 +1,62 @@
 <?php
-    $action = $_GET['action'];
+// Собирает запрос по фильтрам из адресной строки.
+// Результат: $jobs, $total, $page, $pages, $sort.
 
-    if ($action == "allVacancies"){
-        $jobNumQuery = "SELECT count(*) as num from employer as e left join professions as p on e.profession_id=p.id left join regions as r on r.id=e.region_id;";
+$where = [];
+$params = [];
 
-        $query = "SELECT * from employer as e left join professions as p on e.profession_id=p.id
-                    left join regions as r on e.region_id=r.id order by (cast(e.addDate as datetime) + cast(e.timestamp as time)) desc;";
-    
+if (get('profession') !== '') {
+    $like = '%' . addcslashes(mb_strtolower(get('profession')), '%_\\') . '%';
+    $where[] = '(LOWER(v.title) LIKE ? OR LOWER(v.company) LIKE ? OR LOWER(p.profession) LIKE ?)';
+    array_push($params, $like, $like, $like);
+}
+
+// Точное совпадение: параметр в адресе => [поле, допустимые значения]
+$exact = [
+    'jobStatus' => ['v.status', STATUSES],
+    'education' => ['v.education', EDUCATIONS],
+    'schedule' => ['v.schedule', SCHEDULES],
+    'occupation' => ['v.occupation', OCCUPATIONS],
+];
+foreach ($exact as $name => [$field, $allowed]) {
+    if (in_array(get($name), $allowed, true)) {
+        $where[] = "$field = ?";
+        $params[] = get($name);
     }
-    
-    else if($action == "jobFilter"){
-        if(isset($_GET['prof']) && !empty($_GET['prof'])){
-            $profession = htmlspecialchars($_GET['prof']);
-            echo $profession;
-        }
-        if(isset($_GET['jobStatus']) && !empty($_GET['jobStatus'])){
-            $status = htmlspecialchars($_GET['jobStatus']);
-            echo $status;
-        }
-        if(isset($_GET['locality']) && !empty($_GET['locality'])){
-            $locality = htmlspecialchars($_GET['locality']);
-            echo $locality;
-        }
-        if(isset($_GET['experience']) && !empty($_GET['experience'])){
-            $experience = htmlspecialchars($_GET['experience']);
-            echo $experience;
-        }
-        if(isset($_GET['education']) && !empty($_GET['education'])){
-            $education = htmlspecialchars($_GET['education']);
-            echo $education;
-        }
-        if(isset($_GET['schedule']) && !empty($_GET['schedule'])){
-            $schedule = htmlspecialchars($_GET['schedule']);
-            echo $scedule;
-        }
-        if(isset($_GET['occupation']) && !empty($_GET['occupation'])){
-            $occupation = htmlspecialchars($_GET['occupation']);
-            echo $occupation;
-        }
-        if(isset($_GET['paymentFrom']) && !empty($_GET['paymentFrom'])){
-            $paymentFrom = htmlspecialchars($_GET['paymentFrom']);
-            echo $paymentFrom;
-        }
-        if(isset($_GET['paymentTo']) && !empty($_GET['paymentTo'])){
-            $paymentTo = htmlspecialchars($_GET['paymentTo']);
-            echo $paymentTo;
-        }
-        
-        $jobNumQuery = "SELECT count(*) as num from employer as e left join professions as p on e.profession_id=p.id left join regions as r on r.id=e.region_id
-                        where p.id=$prof and 'status'='$status' and r.id=$locality and e.experience='$experience'
-                        and e.education='$education'  and e.occupation_type='$occupation'
-                        and e.payment>=$paymentFrom and e.payment<=$paymentTo;";
+}
 
-        $query = "SELECT * from employer as e left join professions as p on e.profession_id=p.id
-                    left join regions as r on e.region_id=r.id where p.id=$prof and 'status'='$status' 
-                    and r.id=$locality and e.experience='$experience' and e.education='$education' 
-                     and e.occupation_type='$occupation' and e.payment>=$paymentFrom 
-                    and e.payment<=$paymentTo order by (cast(e.addDate as datetime) + cast(e.timestamp as time)) desc;";
-/*
-        $jobNumQuery = "SELECT count(*) as num from employer as e left join professions as p on e.profession_id=p.id left join regions as r on r.id=e.region_id;";
-
-        $query = "SELECT * from employer as e left join professions as p on e.profession_id=p.id
-                    left join regions as r on e.region_id=r.id order by (cast(e.addDate as datetime) + cast(e.timestamp as time)) desc;";
-*/
-
+// Числовые фильтры
+$numeric = [
+    'prof' => 'v.profession_id = ?',
+    'region' => 'v.region_id = ?',
+    'experience' => 'v.experience <= ?',
+    'paymentFrom' => 'v.payment >= ?',
+    'paymentTo' => 'v.payment <= ?',
+];
+foreach ($numeric as $name => $condition) {
+    $number = toNumber(get($name));
+    if ($number !== null) {
+        $where[] = $condition;
+        $params[] = $number;
     }
+}
 
-    else{
-        $jobNumQuery = "SELECT count(*) as num from employer as e left join professions as p on e.profession_id=p.id left join regions as r on r.id=e.region_id
-                    where p.profession like '$prof' and r.locality like '$region';";
+$sorts = [
+    'new' => 'v.created_at DESC, v.id DESC',
+    'old' => 'v.created_at, v.id',
+    'payment' => 'v.payment DESC, v.id DESC',
+];
+$sort = isset($sorts[get('sort')]) ? get('sort') : 'new';
 
-        $query = "SELECT * from employer as e left join professions as p on e.profession_id=p.id left join regions as r on e.region_id=r.id 
-                    where p.profession like '$prof' and r.locality like '$region' order by (cast(e.addDate as datetime) + cast(e.timestamp as time)) desc;";
-    }
-   
-?>
+$from = 'FROM vacancies v
+    JOIN professions p ON p.id = v.profession_id
+    JOIN regions r ON r.id = v.region_id'
+    . ($where ? ' WHERE ' . implode(' AND ', $where) : '');
+
+$perPage = 8;
+$total = (int)query("SELECT COUNT(*) $from", $params)->fetchColumn();
+$pages = max(1, (int)ceil($total / $perPage));
+$page = min(max(1, toNumber(get('page')) ?? 1), $pages);
+$offset = ($page - 1) * $perPage;
+
+$jobs = query("SELECT v.*, r.locality, p.icon $from ORDER BY {$sorts[$sort]} LIMIT $perPage OFFSET $offset", $params)->fetchAll();

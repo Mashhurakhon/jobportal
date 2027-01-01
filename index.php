@@ -10,7 +10,7 @@ require 'module/layouts/header.php';
 <!-- Поиск -->
 <div class="slider-area">
     <div class="slider-active">
-        <div class="single-slider slider-height d-flex align-items-center" data-background="assets/img/hero/h2_hero.jpg">
+        <div class="single-slider slider-height d-flex align-items-center" data-background="assets/img/hero/hero_person.jpg">
             <div class="container">
                 <div class="row">
                     <div class="col-xl-7 col-lg-9 col-md-10">

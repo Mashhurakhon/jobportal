@@ -1,0 +1,12 @@
+.git
+.gitignore
+Dockerfile
+.dockerignore
+README.md
+readme.txt
+Doc
+blog.html
+single-blog.html
+elements.html
+main.html
+assets/scss

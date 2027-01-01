@@ -1,0 +1,100 @@
+/* Дополнения к шаблону */
+@import url("https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700&display=swap");
+
+body, h1, h2, h3, h4, h5, h6, p, .btn, input, select, textarea { font-family: "Mulish", "Muli", Arial, sans-serif; }
+
+/* Меню */
+.header-area .logo img { width: 110px; height: 84px; object-fit: cover; }
+.header-area .logo { margin: 0; }
+.main-menu ul li a { white-space: nowrap; }
+.main-menu ul > li > a { padding-left: 14px; padding-right: 14px; }
+.headder-top { background: #fff; }
+.header-transparrent .headder-top:not(.sticky-bar) { background: none; }
+.menu-wrapper { justify-content: flex-end; }
+
+/* Отступы страниц */
+.page-body { padding-top: 60px; padding-bottom: 100px; min-height: 50vh; }
+.section-tight { padding-top: 110px; padding-bottom: 110px; }
+.flash { padding-top: 24px; }
+.page-body h1 { font-size: 32px; font-weight: 700; }
+.page-body h3 { font-size: 22px; font-weight: 700; margin: 44px 0 16px; }
+.page-body a:not(.btn) { color: #c9184f; }
+.page-body a:not(.btn):hover { color: #8b0f36; text-decoration: underline; }
+.page-head { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center; }
+.empty { padding: 24px 0; }
+.btn { line-height: 1.2; padding: 18px 32px; white-space: normal; text-transform: none; font-weight: 700; letter-spacing: 0; }
+
+/* Поиск на главной */
+.search-box .search-form button { width: 100%; height: 70px; border: 0; background: #fb246a; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
+.search-box .search-form button:hover { background: #da2461; }
+.hero__caption h1 { color: #28395a; }
+
+.hero-cap h2, .slicknav_nav a { text-transform: none !important; }
+.hero-cap h2 { overflow-wrap: anywhere; }
+
+/* Иконка специальности вместо логотипа */
+.job-icon { display: flex; margin-right: 30px; width: 85px; height: 85px; align-items: center; justify-content: center; border: 1px solid #d5d9ee; border-radius: 4px; color: #28395a; }
+.job-icon::before { font-size: 42px; margin: 0; line-height: 1; }
+.post-details3 ul li { gap: 16px; }
+.post-details3 ul li span { text-align: right; }
+
+/* Формы */
+.form-card { max-width: 800px; margin: 0 auto; padding: 40px; background: #fff; border: 1px solid #ededed; border-radius: 6px; box-shadow: 0 6px 24px rgba(1, 11, 29, .06); }
+.form-card.narrow { max-width: 480px; }
+.form-card h1 { margin-bottom: 24px; }
+.form-card label, .filters label, .plain-form label { display: block; margin-bottom: 18px; color: #28395a; font-size: 15px; font-weight: 600; }
+.form-card input:not([type=hidden]), .form-card select, .form-card textarea,
+.filters input, .filters select, .plain-form textarea, .table select, .sort select {
+    display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid #c8cdd6; border-radius: 5px;
+    background: #fff; color: #28395a; font-size: 16px; font-weight: 400;
+}
+.form-card select, .filters select, .table select, .sort select { height: 46px; }
+.form-card :focus, .filters :focus, .plain-form :focus, .table select:focus, .sort select:focus { border-color: #fb246a; outline: 2px solid rgba(251, 36, 106, .25); }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 24px; align-items: end; }
+.form-note { margin: 16px 0 0; text-align: center; }
+
+/* Фильтры и список */
+.filters { padding: 24px; }
+.filters h4 { font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+.filters-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.filters .reset { display: block; margin-top: 14px; text-align: center; }
+.count-job { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+.sort { display: flex; gap: 12px; align-items: center; margin: 0; white-space: nowrap; }
+.sort select { margin: 0; }
+.single-job-items .job-tittle { min-width: 0; }
+.single-job-items .job-tittle h4 { overflow-wrap: anywhere; }
+.pagination .page-item.active .page-link { background: #fb246a; border-color: #fb246a; color: #fff; }
+
+/* Таблицы в кабинете */
+.table td, .table th { vertical-align: middle; }
+.table .letter { min-width: 220px; max-width: 360px; overflow-wrap: anywhere; }
+.table select { min-width: 150px; margin: 0; }
+.actions a, .actions form { display: inline-block; margin-right: 14px; }
+.link-button { padding: 0; border: 0; background: none; color: #c9184f; cursor: pointer; }
+.link-button:hover { text-decoration: underline; }
+
+/* Резюме и "О нас" */
+.resume dl { display: grid; grid-template-columns: 140px 1fr; gap: 10px 20px; margin: 24px 0; }
+.resume dd { margin: 0; overflow-wrap: anywhere; }
+.resume p, .post-details1 p { overflow-wrap: anywhere; }
+.resume-prof { font-size: 20px; }
+.counts { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 24px; }
+.counts b { display: block; font-size: 32px; color: #fb246a; }
+
+@media (max-width: 767px) {
+    .form-card { padding: 24px; }
+    .section-tight { padding-top: 70px; padding-bottom: 70px; }
+}
+@media print {
+    header, footer, .no-print, #scrollUp { display: none !important; }
+    .form-card { border: 0; box-shadow: none; }
+}
+
+/* Заголовок на главной: на широком экране он есть на картинке */
+@media (min-width: 992px) {
+    .hero-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+}
+@media (max-width: 991px) {
+    .slider-active .single-slider { background-image: none !important; background-color: #e3e3e3; }
+    .hero__caption h1 { font-size: 36px; line-height: 1.2; margin-bottom: 24px; }
+}

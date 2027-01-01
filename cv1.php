@@ -1,15 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="Style.css" />
-    <title>Untitled</title>
-</head>
-<body>
-    <div class="box">
-            <h3>Здравствуйте! Просто заполните поля чтобы наша программа смогла создать ваше резюме</h3>
-            <button class='btn' name='select' onclick="document.location='2.php'">Поехали!</button>
+<?php
+// Резюме, начало: приветствие
+require_once 'config/init.php';
+$user = requireUser('applicant');
+if (query('SELECT id FROM resumes WHERE user_id = ?', [$user['id']])->fetch()) {
+    redirect('cv3.php');
+}
+unset($_SESSION['cv']);
+
+$title = 'Создание резюме';
+require 'module/layouts/header.php';
+?>
+<div class="container page-body">
+    <div class="form-card narrow text-center">
+        <h1>Здравствуйте!</h1>
+        <p>Заполните несколько полей, и программа соберёт ваше резюме.</p>
+        <a class="btn btn-block" href="cv2.php">Поехали!</a>
     </div>
-</body>
-</html>
+</div>
+<?php require 'module/layouts/footer.php'; ?>

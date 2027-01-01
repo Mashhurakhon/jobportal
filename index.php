@@ -1,13 +1,8 @@
 <?php
 require_once 'config/init.php';
 
-$categories = query('SELECT p.id, p.profession, p.icon, COUNT(v.id) AS num
-    FROM professions p LEFT JOIN vacancies v ON v.profession_id = p.id
-    GROUP BY p.id, p.profession, p.icon ORDER BY num DESC, p.profession LIMIT 8')->fetchAll();
-
-$jobs = query('SELECT v.*, r.locality, p.icon FROM vacancies v
-    JOIN regions r ON r.id = v.region_id JOIN professions p ON p.id = v.profession_id
-    ORDER BY v.created_at DESC, v.id DESC LIMIT 5')->fetchAll();
+$categories = Profession::popular(8);
+$jobs = Vacancy::newest(5);
 
 $title = 'Поиск работы';
 require 'module/layouts/header.php';
@@ -33,7 +28,7 @@ require 'module/layouts/header.php';
                                 <div class="select-itms">
                                     <select name="region" aria-label="Город">
                                         <option value="">Все города</option>
-                                        <?= optionsFromTable(regions(), 'locality', '') ?>
+                                        <?= optionsFromTable(Region::all(), 'locality', '') ?>
                                     </select>
                                 </div>
                             </div>
@@ -56,10 +51,10 @@ require 'module/layouts/header.php';
             <?php foreach ($categories as $category) { ?>
                 <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
                     <div class="single-services text-center mb-30">
-                        <div class="services-ion"><span class="<?= e($category['icon']) ?>"></span></div>
+                        <div class="services-ion"><span class="<?= e($category->icon) ?>"></span></div>
                         <div class="services-cap">
-                            <h5><a href="job_listing.php?prof=<?= $category['id'] ?>"><?= e($category['profession']) ?></a></h5>
-                            <span>(<?= $category['num'] ?>)</span>
+                            <h5><a href="job_listing.php?prof=<?= $category->id ?>"><?= e($category->profession) ?></a></h5>
+                            <span>(<?= $category->num ?>)</span>
                         </div>
                     </div>
                 </div>

@@ -1,41 +1,20 @@
 <?php
 require_once 'config/init.php';
-if (currentUser()) {
+if (Auth::user()) {
     redirect('profile.php');
 }
 
 $errors = [];
 if (isPost()) {
-    $name = post('username');
-    $email = mb_strtolower(post('email'));
-    $pass = is_string($_POST['pass'] ?? null) ? $_POST['pass'] : '';
-    $role = post('role');
-
-    if (mb_strlen($name) < 3 || mb_strlen($name) > 50 || str_contains($name, '@')) {
-        $errors[] = 'Имя пользователя: от 3 до 50 символов, без знака @.';
-    }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) {
-        $errors[] = 'Укажите правильный email.';
-    }
-    if (strlen($pass) < 8 || strlen($pass) > 72) {
-        $errors[] = 'Пароль должен быть не короче 8 символов и не длиннее 72.';
-    }
-    if ($pass !== ($_POST['cp'] ?? '')) {
-        $errors[] = 'Пароли не совпадают.';
-    }
-    if (!isset(ROLES[$role])) {
-        $errors[] = 'Выберите, кто вы.';
-    }
-    if (!$errors && query('SELECT id FROM users WHERE fullname = ? OR email = ?', [$name, $email])->fetch()) {
-        $errors[] = 'Пользователь с таким именем или email уже есть.';
-    }
-
-    if (!$errors) {
-        query('INSERT INTO users (fullname, email, password, role) VALUES (?, ?, ?, ?)',
-            [$name, $email, password_hash($pass, PASSWORD_DEFAULT), $role]);
-        login($pdo->lastInsertId());
-        flash('Аккаунт создан. Добро пожаловать!');
+    $password = is_string($_POST['pass'] ?? null) ? $_POST['pass'] : '';
+    $repeat = is_string($_POST['cp'] ?? null) ? $_POST['cp'] : '';
+    try {
+        $user = User::register(post('username'), mb_strtolower(post('email')), $password, $repeat, post('role'));
+        Auth::login($user);
+        Session::flash('Аккаунт создан. Добро пожаловать!');
         redirect('profile.php');
+    } catch (ValidationException $e) {
+        $errors = $e->getErrors();
     }
 }
 
@@ -45,11 +24,11 @@ require 'module/layouts/header.php';
 <div class="container page-body">
     <form method="post" class="form-card narrow">
         <h1>Регистрация</h1>
-        <?= csrfField() ?>
+        <?= Session::csrfField() ?>
         <?php foreach ($errors as $error) { ?><div class="alert alert-danger"><?= e($error) ?></div><?php } ?>
         <label>Кто вы
             <select name="role">
-                <?php foreach (ROLES as $key => $name) { ?>
+                <?php foreach (User::ROLES as $key => $name) { ?>
                     <option value="<?= $key ?>" <?= post('role') === $key ? 'selected' : '' ?>><?= $name ?></option>
                 <?php } ?>
             </select>

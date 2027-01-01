@@ -1,8 +1,8 @@
 <?php
 // Резюме, начало: приветствие
 require_once 'config/init.php';
-$user = requireUser('applicant');
-if (query('SELECT id FROM resumes WHERE user_id = ?', [$user['id']])->fetch()) {
+$user = Auth::requireUser('applicant');
+if (Resume::ofUser($user)) {
     redirect('cv3.php');
 }
 unset($_SESSION['cv']);

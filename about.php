@@ -1,8 +1,6 @@
 <?php
 require_once 'config/init.php';
-$counts = query("SELECT (SELECT COUNT(*) FROM vacancies) AS vacancies,
-    (SELECT COUNT(DISTINCT company) FROM vacancies) AS companies,
-    (SELECT COUNT(DISTINCT region_id) FROM vacancies) AS cities")->fetch();
+$counts = Vacancy::statistics();
 
 $title = 'О нас';
 require 'module/layouts/header.php';

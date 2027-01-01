@@ -1,6 +1,6 @@
 <?php
 // Перед подключением страница задаёт $title; $hero = true убирает отступ под прозрачное меню.
-$user = currentUser();
+$user = Auth::user();
 $isHome = basename($_SERVER['SCRIPT_NAME']) === 'index.php';
 ?>
 <!doctype html>
@@ -43,10 +43,10 @@ $isHome = basename($_SERVER['SCRIPT_NAME']) === 'index.php';
                                         <li><a href="about.php">О нас</a></li>
                                         <li><a href="contact.php">Контакты</a></li>
                                         <?php if ($user) { ?>
-                                            <?php if ($user['role'] === 'admin') { ?>
+                                            <?php if ($user->isAdmin()) { ?>
                                                 <li><a href="admin.php">Админ</a></li>
                                             <?php } ?>
-                                            <li><a href="profile.php"><i class="far fa-user"></i> <?= e($user['fullname']) ?></a></li>
+                                            <li><a href="profile.php"><i class="far fa-user"></i> <?= e($user->fullname) ?></a></li>
                                             <li><a href="logout.php">Выйти</a></li>
                                         <?php } else { ?>
                                             <li class="d-lg-none"><a href="signup.php">Регистрация</a></li>
@@ -72,8 +72,8 @@ $isHome = basename($_SERVER['SCRIPT_NAME']) === 'index.php';
     </div>
 </header>
 <main>
-<?php if (!empty($_SESSION['flash'])) { ?>
+<?php if ($flash = Session::takeFlash()) { ?>
     <div class="container flash">
-        <div class="alert alert-<?= e($_SESSION['flash']['type']) ?>"><?= e($_SESSION['flash']['text']) ?></div>
+        <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['text']) ?></div>
     </div>
-<?php unset($_SESSION['flash']); } ?>
+<?php } ?>

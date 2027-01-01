@@ -1,7 +1,7 @@
 <?php
 require_once 'config/init.php';
-require 'module/jobListing/filterJobs/sortJobs.php';
 
+$search = new VacancySearch();
 $title = 'Вакансии';
 require 'module/layouts/header.php';
 require 'module/layouts/banner.php';

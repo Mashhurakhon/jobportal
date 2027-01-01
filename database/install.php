@@ -4,9 +4,10 @@
 if (PHP_SAPI !== 'cli') {
     exit;
 }
-require __DIR__ . '/../config/db.php';
+require __DIR__ . '/../config/autoload.php';
+$db = Database::get();
 
-if (!getenv('DATABASE_URL') || $pdo->query("SELECT to_regclass('public.users')")->fetchColumn()) {
+if (!getenv('DATABASE_URL') || $db->query("SELECT to_regclass('public.users')")->fetchColumn()) {
     exit;
 }
 if (!getenv('DEMO_PASSWORD') || !getenv('ADMIN_PASSWORD')) {
@@ -14,12 +15,15 @@ if (!getenv('DEMO_PASSWORD') || !getenv('ADMIN_PASSWORD')) {
     exit(1);
 }
 
-$pdo->beginTransaction();
-$pdo->exec(file_get_contents(__DIR__ . '/employment.pgsql.sql'));
-$update = $pdo->prepare("UPDATE users SET password = ? WHERE fullname = ?");
-$update->execute([password_hash(getenv('ADMIN_PASSWORD'), PASSWORD_DEFAULT), 'admin']);
-foreach (['demo_employer', 'demo_applicant'] as $name) {
-    $update->execute([password_hash(getenv('DEMO_PASSWORD'), PASSWORD_DEFAULT), $name]);
-}
-$pdo->commit();
+$db->transaction(function (Database $db) {
+    $db->runFile(__DIR__ . '/employment.pgsql.sql');
+    $passwords = [
+        'admin' => getenv('ADMIN_PASSWORD'),
+        'demo_employer' => getenv('DEMO_PASSWORD'),
+        'demo_applicant' => getenv('DEMO_PASSWORD'),
+    ];
+    foreach ($passwords as $name => $password) {
+        $db->query('UPDATE users SET password = ? WHERE fullname = ?', [password_hash($password, PASSWORD_DEFAULT), $name]);
+    }
+});
 echo "База данных создана\n";

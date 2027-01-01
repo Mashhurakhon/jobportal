@@ -6,26 +6,26 @@
     <label>Специальность
         <select name="prof">
             <option value="">Все</option>
-            <?= optionsFromTable(professions(), 'profession', get('prof')) ?>
+            <?= optionsFromTable(Profession::all(), 'profession', get('prof')) ?>
         </select>
     </label>
     <label>Город
         <select name="region">
             <option value="">Все</option>
-            <?= optionsFromTable(regions(), 'locality', get('region')) ?>
+            <?= optionsFromTable(Region::all(), 'locality', get('region')) ?>
         </select>
     </label>
     <label>Статус учреждения
-        <select name="jobStatus"><option value="">Любой</option><?= options(STATUSES, get('jobStatus')) ?></select>
+        <select name="jobStatus"><option value="">Любой</option><?= options(Vacancy::STATUSES, get('jobStatus')) ?></select>
     </label>
     <label>Образование
-        <select name="education"><option value="">Любое</option><?= options(EDUCATIONS, get('education')) ?></select>
+        <select name="education"><option value="">Любое</option><?= options(Vacancy::EDUCATIONS, get('education')) ?></select>
     </label>
     <label>График работы
-        <select name="schedule"><option value="">Любой</option><?= options(SCHEDULES, get('schedule')) ?></select>
+        <select name="schedule"><option value="">Любой</option><?= options(Vacancy::SCHEDULES, get('schedule')) ?></select>
     </label>
     <label>Занятость
-        <select name="occupation"><option value="">Любая</option><?= options(OCCUPATIONS, get('occupation')) ?></select>
+        <select name="occupation"><option value="">Любая</option><?= options(Vacancy::OCCUPATIONS, get('occupation')) ?></select>
     </label>
     <label>Ваш опыт, лет
         <input type="number" name="experience" min="0" max="60" value="<?= e(get('experience')) ?>">
